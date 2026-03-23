@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CmdCenter — The Agentic Platform for Builders</title>
+  <meta name="description" content="Design, build, launch, and market products with AI agents that work alongside you. CmdCenter is the native macOS command center for modern creators.">
+  <meta name="theme-color" content="#06060c">
+  <meta property="og:title" content="CmdCenter — The Agentic Platform for Builders">
+  <meta property="og:description" content="Design, build, launch, and market products with AI agents that work alongside you.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cmdcenterapp.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    @font-face { font-family: 'Geist Sans'; src: url('https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-sans/Geist-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'Geist Sans'; src: url('https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-sans/Geist-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+    @font-face { font-family: 'Geist Sans'; src: url('https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-sans/Geist-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+    @font-face { font-family: 'Geist Sans'; src: url('https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-sans/Geist-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+    @font-face { font-family: 'Geist Mono'; src: url('https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/GeistMono-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'Geist Mono'; src: url('https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/GeistMono-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+  </style>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* ===== Inline overrides — cache-proof ===== */
+
+    /* Smoother hover glow on dot-matrix zones */
+    .glow-zone::after { transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1) !important; }
+    .dot-portrait { transition: filter 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1) !important; }
+
+    /* Push portraits to edges — allow overflow past container */
+    .feature-row-ascii { overflow: visible !important; }
+    .ascii-portrait-wrap { width: 70% !important; }
+    .ascii-portrait-right { right: -8% !important; }
+    .ascii-portrait-left { left: -8% !important; }
+
+    /* Avatar overlap */
+    .fv-avatar + .fv-avatar { margin-left: -10px !important; }
+
+    /* Center comparison costs */
+    .compare-td-cost { text-align: center !important; }
+
+    /* ===== Logo: show original multicolors + animated hue-rotate wash ===== */
+    .dot-portrait-logo {
+      filter: saturate(1.8) contrast(1.6) brightness(0.9) !important;
+      animation: logoColorCycle 6s linear infinite, dotBreathe 4s ease-in-out infinite, seaWave 4s ease-in-out infinite !important;
+    }
+    @keyframes logoColorCycle {
+      0%   { filter: saturate(1.8) contrast(1.6) brightness(0.9) hue-rotate(0deg); }
+      25%  { filter: saturate(1.8) contrast(1.6) brightness(0.9) hue-rotate(90deg); }
+      50%  { filter: saturate(1.8) contrast(1.6) brightness(0.9) hue-rotate(180deg); }
+      75%  { filter: saturate(1.8) contrast(1.6) brightness(0.9) hue-rotate(270deg); }
+      100% { filter: saturate(1.8) contrast(1.6) brightness(0.9) hue-rotate(360deg); }
+    }
+    /* Remove the ::after overlay since it doesn't work with opaque backgrounds */
+    .dot-portrait-logo::after { display: none !important; }
+
+    /* ===== Price sheen — integrated into text gradient ===== */
+    .compare-price-sheen {
+      position: relative;
+      display: inline-block;
+      overflow: visible !important;
+      background: linear-gradient(
+        90deg,
+        #3b82f6 0%, #8b5cf6 25%, #ec4899 50%,
+        rgba(255,255,255,0.9) 60%, rgba(255,255,255,0.9) 62%,
+        #ec4899 70%, #8b5cf6 85%, #3b82f6 100%
+      ) !important;
+      background-size: 300% 100% !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+      animation: textSheen 4s ease-in-out infinite !important;
+    }
+    .compare-price-sheen::before { display: none !important; }
+    .compare-price-sheen::after { display: none !important; }
+    @keyframes textSheen {
+      0%, 100% { background-position: 100% 0; }
+      40%, 55% { background-position: 0% 0; }
+    }
+
+    /* ===== Fix button hover hiding text ===== */
+    .btn-primary::before { z-index: -1 !important; }
+    .btn-primary { z-index: 0; isolation: isolate; }
+    .btn-primary > *, .btn-primary svg { z-index: auto !important; position: static !important; }
+
+    /* ===== Orb hover — glow brighter on proximity ===== */
+    .mesh-orb { transition: opacity 0.6s ease, filter 0.6s ease !important; }
+    .mesh-orb.orb-hover {
+      opacity: 0.6 !important;
+      filter: blur(100px) brightness(1.8) !important;
+    }
+
+    /* ===== ASCII Rain Canvas — positioned over gradient mesh containers ===== */
+    .ascii-rain-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* ===== C.1: Portrait right positioning (Cmd Design logo section) ===== */
+    @media (min-width: 1025px) {
+      .ascii-portrait-right { right: -16% !important; }
+    }
+    @media (max-width: 1024px) {
+      .ascii-portrait-right { right: 4% !important; }
+      .ascii-portrait-wrap { height: 570px !important; }
+    }
+
+    /* ===== C.2: Portrait left positioning (Cmd Agent ship section) ===== */
+    @media (min-width: 1025px) {
+      .ascii-portrait-left { left: -25% !important; }
+    }
+
+    /* ===== C.3: Collab section custom class ===== */
+    @media (min-width: 1025px) {
+      .ascii-portrait-collab { right: -19% !important; }
+    }
+    @media (max-width: 1024px) {
+      .ascii-portrait-collab { right: -13% !important; }
+    }
+
+    /* ===== C.4: Text centering on tablet/mobile ===== */
+    @media (max-width: 1024px) {
+      .feature-text,
+      .feature-text-ascii {
+        text-align: center !important;
+        margin: 0 auto !important;
+      }
+      .feature-list { text-align: left; }
+    }
+
+    /* ===== CTA extra mesh orbs ===== */
+    .mesh-orb-cta-3 {
+      position: absolute; width: 400px; height: 400px; border-radius: 50%;
+      background: radial-gradient(circle, #ec4899 0%, transparent 70%);
+      bottom: 20%; left: 30%; filter: blur(120px); opacity: 0.2;
+      animation: orb-drift-3 18s ease-in-out infinite alternate;
+    }
+    .mesh-orb-cta-4 {
+      position: absolute; width: 350px; height: 350px; border-radius: 50%;
+      background: radial-gradient(circle, #10b981 0%, transparent 70%);
+      bottom: 5%; right: 15%; filter: blur(120px); opacity: 0.2;
+      animation: orb-drift-4 22s ease-in-out infinite alternate;
+    }
+
+    /* ===== B: Mockup Panel Overhaul — rich animated content ===== */
+
+    /* --- B: Panel isolation — CRITICAL: inactive panels must be hidden --- */
+    .mockup-main { overflow: hidden; }
+    .mockup-panel { display: none !important; flex-direction: column; overflow: hidden; }
+    .mockup-panel.mockup-panel-active { display: flex !important; flex: 1; overflow: hidden; }
+
+    /* Coral glow zones inside mockup portrait */
+    .mp-design-preview .glow-zone::after {
+      background: radial-gradient(circle, rgba(255,107,74,0.2) 0%, rgba(255,107,74,0.06) 40%, transparent 70%) !important;
+      width: 100px !important; height: 100px !important;
+    }
+
+    /* --- B.1 Dashboard --- */
+    .mp-top-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mp-card {
+      background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 8px;
+      padding: 18px; opacity: 0; transform: translateY(6px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .mp-card.mp-visible { opacity: 1; transform: translateY(0); }
+    .mp-card-header { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+    .mp-card-title { font-size: 0.75rem; font-weight: 600; color: var(--text-primary); }
+    .mp-card-date { font-size: 0.65rem; color: var(--text-tertiary); margin-left: auto; }
+    .mp-note-entry { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border-subtle); }
+    .mp-note-entry:last-child { border-bottom: none; }
+    .mp-note-time { font-size: 0.65rem; color: var(--text-tertiary); font-family: var(--font-mono); white-space: nowrap; min-width: 52px; }
+    .mp-note-text { font-size: 0.7rem; color: var(--text-secondary); }
+    .mp-project-name-lg { font-size: 0.9rem; font-weight: 700; color: #FF6B4A; letter-spacing: 0.05em; margin-bottom: 10px; }
+    .mp-progress-wrap { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .mp-progress-bar { flex: 1; height: 6px; background: var(--border-subtle); border-radius: 2px; overflow: hidden; }
+    .mp-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #FF6B4A, #EC4899); border-radius: 2px; transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1); }
+    .mp-progress-label { font-size: 0.65rem; color: var(--text-secondary); font-family: var(--font-mono); }
+    .mp-project-stat { font-size: 0.65rem; color: var(--text-tertiary); }
+    .mp-projects-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; flex: 1; align-content: stretch; }
+    .mp-proj-card {
+      background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 6px;
+      padding: 16px; opacity: 0; transform: translateY(6px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .mp-proj-card.mp-visible { opacity: 1; transform: translateY(0); }
+    .mp-proj-accent { height: 4px; border-radius: 2px; margin-bottom: 10px; }
+    .mp-proj-name { font-size: 0.7rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
+    .mp-proj-tasks { font-size: 0.65rem; color: var(--text-tertiary); }
+
+    /* --- B.2 Design Panel --- */
+    .mp-design-wrap { display: flex; flex-direction: column; height: 100%; flex: 1; overflow: hidden; }
+    .mp-design-preview {
+      flex: 1; background: #000; border-radius: 8px 8px 0 0; border: 1px solid var(--border-subtle);
+      border-bottom: none; overflow: hidden; opacity: 0; transform: translateY(-6px);
+      transition: opacity 0.5s ease 0.6s, transform 0.5s ease 0.6s;
+    }
+    .mp-design-preview.mp-visible { opacity: 1; transform: translateY(0); }
+    .mp-design-canvas { height: 100%; overflow: hidden; }
+    .mp-design-chat {
+      flex-shrink: 0; height: 44px; background: var(--bg-card); border: 1px solid var(--border-subtle);
+      border-radius: 0 0 8px 8px; padding: 12px 14px; display: flex; align-items: center;
+    }
+    .mp-design-chat-input { font-size: 0.6rem; color: var(--text-secondary); font-family: var(--font-mono); display: flex; }
+    .mp-chat-cursor {
+      color: #8B5CF6; animation: mpCursorBlink 0.8s step-end infinite;
+      margin-right: 1px;
+    }
+    @keyframes mpCursorBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    /* --- B.3 Agent Panel --- */
+    .mp-agent-wrap { display: flex; flex-direction: column; height: 100%; flex: 1; overflow: hidden; }
+    .mp-agent-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; scrollbar-width: none; }
+    .mp-agent-messages::-webkit-scrollbar { display: none; }
+    .mp-agent-msg {
+      padding: 8px 12px; border-radius: 10px;
+      font-size: 0.65rem; line-height: 1.6; opacity: 0; transform: translateY(8px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .mp-agent-msg.mp-visible { opacity: 1; transform: translateY(0); }
+    .mp-agent-msg-user {
+      align-self: flex-end; background: rgba(139,92,246,0.15);
+      border: 1px solid rgba(139,92,246,0.2); color: var(--text-primary);
+      max-width: 60%;
+    }
+    .mp-agent-msg-agent {
+      align-self: flex-start; background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border-subtle); color: var(--text-secondary);
+      max-width: 75%;
+    }
+    .mp-agent-input {
+      display: flex; align-items: center; gap: 6px; padding: 10px 12px;
+      background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 8px;
+      margin-top: auto; flex-shrink: 0;
+    }
+    .mp-agent-input-text { font-size: 0.6rem; color: var(--text-dim); }
+
+    /* --- B.4 Workflows Panel --- */
+    .mp-wf-wrap { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 6px 0; overflow: hidden; flex: 1; justify-content: center; scrollbar-width: none; height: 100%; }
+    .mp-wf-wrap::-webkit-scrollbar { display: none; }
+    .mp-wf-node {
+      display: flex; align-items: center; gap: 10px; padding: 12px 20px;
+      background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px;
+      font-size: 0.75rem; color: var(--text-secondary); width: 100%;
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+    .mp-wf-node.mp-wf-glow {
+      border-color: var(--wf-color);
+      box-shadow: 0 0 16px color-mix(in srgb, var(--wf-color) 40%, transparent), 0 2px 10px color-mix(in srgb, var(--wf-color) 20%, transparent);
+    }
+    .mp-wf-icon { flex-shrink: 0; display: flex; align-items: center; }
+    .mp-wf-badge {
+      font-size: 0.6rem; font-weight: 600; padding: 3px 10px; border-radius: 4px;
+      margin-left: auto; white-space: nowrap;
+    }
+    .mp-wf-line { width: 1px; height: 20px; display: flex; align-items: center; justify-content: center; position: relative; }
+    .mp-wf-line-dash {
+      width: 1px; height: 100%;
+      background: repeating-linear-gradient(to bottom, var(--text-dim) 0px, var(--text-dim) 3px, transparent 3px, transparent 6px);
+      animation: mpWfDash 1s linear infinite;
+    }
+    @keyframes mpWfDash { 0% { background-position: 0 0; } 100% { background-position: 0 6px; } }
+
+    /* --- B.5 Creation Lab Panel --- */
+    .mp-creation-wrap { display: flex; flex-direction: column; gap: 6px; overflow: hidden; flex: 1; justify-content: center; scrollbar-width: none; height: 100%; }
+    .mp-creation-wrap::-webkit-scrollbar { display: none; }
+    .mp-cl-card {
+      display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+      background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 8px;
+      opacity: 0; transform: translateY(6px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .mp-cl-card.mp-visible { opacity: 1; transform: translateY(0); }
+    .mp-cl-badge { font-size: 0.6rem; font-weight: 700; padding: 4px 10px; border-radius: 4px; white-space: nowrap; letter-spacing: 0.05em; flex-shrink: 0; }
+    .mp-cl-title { font-size: 0.7rem; color: var(--text-primary); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mp-cl-bars { display: flex; flex-direction: column; gap: 3px; width: 50px; flex-shrink: 0; }
+    .mp-cl-bar { height: 3px; background: var(--border); border-radius: 1px; }
+    .mp-cl-status { font-size: 0.6rem; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+    .mp-cl-published { color: #10B981; }
+    .mp-cl-generating { color: #F97316; animation: mpPulseStatus 1.5s ease-in-out infinite; }
+    .mp-cl-rendering { color: #8B5CF6; animation: mpPulseStatus 1.5s ease-in-out infinite; }
+    .mp-cl-queue { color: var(--text-tertiary); }
+    @keyframes mpPulseStatus { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    /* ===== E: Ship ASCII Sea Wave Animation ===== */
+    @media (prefers-reduced-motion: no-preference) {
+      .dot-portrait-ship {
+        animation: seaWave 4s ease-in-out infinite, dotBreathe 4s ease-in-out infinite !important;
+      }
+      @keyframes seaWave {
+        0%, 100% { background-position-y: center; }
+        50% { background-position-y: calc(50% + 3px); }
+      }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .mp-card, .mp-proj-card, .mp-cl-card, .mp-agent-msg { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .mp-design-preview { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .mp-chat-cursor { animation: none !important; opacity: 1 !important; }
+      .mp-cl-generating, .mp-cl-rendering { animation: none !important; }
+      .mp-wf-line-dash { animation: none !important; }
+      .mp-progress-fill { transition: none !important; }
+      .dot-portrait-ship { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ============================================================
+       NAVIGATION
+       ============================================================ -->
+  <nav class="nav" id="nav">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo" aria-label="CmdCenter Home">
+        <img src="assets/logo.png" alt="" width="32" height="32" class="nav-logo-img">
+        <span class="nav-logo-text">CmdCenter</span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#how-it-works" class="nav-link">How it works</a>
+        <a href="#pricing" class="nav-link">Pricing</a>
+      </div>
+      <div class="nav-actions">
+        <a href="#pricing" class="nav-cta-secondary">View plans</a>
+        <a href="#download" class="nav-cta-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download
+        </a>
+      </div>
+      <button class="nav-mobile-toggle" id="navToggle" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       HERO
+       ============================================================ -->
+  <section class="hero" id="hero">
+    <div class="hero-gradient-mesh" aria-hidden="true">
+      <div class="mesh-orb mesh-orb-1"><div class="orb-text-overlay"></div></div>
+      <div class="mesh-orb mesh-orb-2"><div class="orb-text-overlay"></div></div>
+      <div class="mesh-orb mesh-orb-3"><div class="orb-text-overlay"></div></div>
+      <div class="mesh-orb mesh-orb-4"><div class="orb-text-overlay"></div></div>
+      <canvas class="ascii-rain-canvas" aria-hidden="true"></canvas>
+    </div>
+    <div class="hero-grain" aria-hidden="true"></div>
+
+    <div class="hero-content reveal">
+      <div class="hero-badge">
+        <span class="hero-badge-dot"></span>
+        <span>Now in public beta</span>
+      </div>
+      <h1 class="hero-headline">
+        <span class="hero-headline-line">Your entire workflow.</span>
+        <span class="hero-headline-line hero-headline-accent">One&nbsp;command&nbsp;center.</span>
+      </h1>
+      <p class="hero-sub">
+        Design interfaces, deploy agents, automate workflows, and create content
+        — all from a single native Mac app powered by AI.
+      </p>
+      <div class="hero-actions">
+        <a href="#download" class="btn-primary btn-lg">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          Download for Mac
+        </a>
+        <a href="#features" class="btn-secondary btn-lg">
+          See what's inside
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17l9.2-9.2M17 17V7.8H7.8"/></svg>
+        </a>
+      </div>
+      <div class="hero-meta">
+        <span>macOS 13+</span>
+        <span class="hero-meta-sep"></span>
+        <span>Free forever tier</span>
+        <span class="hero-meta-sep"></span>
+        <span>No account required</span>
+      </div>
+    </div>
+
+    <!-- 02: Product mockup — taller + interactive mini-tour -->
+    <div class="hero-mockup reveal reveal-delay-1">
+      <div class="mockup-window">
+        <div class="mockup-titlebar">
+          <div class="mockup-dots">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-yellow"></span>
+            <span class="dot dot-green"></span>
+          </div>
+          <div class="mockup-title">CmdCenter</div>
+          <div class="mockup-dots" style="visibility:hidden">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          </div>
+        </div>
+        <div class="mockup-body" id="mockupBody">
+          <!-- Sidebar -->
+          <div class="mockup-sidebar">
+            <div class="mockup-nav-item mockup-nav-active" data-tour="dashboard">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              Dashboard
+            </div>
+            <div class="mockup-nav-item" data-tour="design">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              Cmd Design
+            </div>
+            <div class="mockup-nav-item" data-tour="agent">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              Cmd Agent
+            </div>
+            <div class="mockup-nav-item" data-tour="workflows">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v6m-7-7h6m6 0h6"/></svg>
+              Workflows
+            </div>
+            <div class="mockup-nav-item" data-tour="creation">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Creation Lab
+            </div>
+          </div>
+          <!-- Main content mock — panels per tour stop -->
+          <div class="mockup-main">
+            <!-- B.1 Dashboard panel -->
+            <div class="mockup-panel mockup-panel-active" data-panel="dashboard">
+              <div class="mp-top-row">
+                <div class="mp-card mp-daily-notes mp-stagger" data-delay="0">
+                  <div class="mp-card-header">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span class="mp-card-title">Daily Notes</span>
+                    <span class="mp-card-date">Mar 22</span>
+                  </div>
+                  <div class="mp-note-entry"><span class="mp-note-time">10:24 AM</span><span class="mp-note-text">Reviewed Agency wireframes</span></div>
+                  <div class="mp-note-entry"><span class="mp-note-time">2:15 PM</span><span class="mp-note-text">Deployed API v2 hotfix</span></div>
+                  <div class="mp-note-entry"><span class="mp-note-time">4:42 PM</span><span class="mp-note-text">Marketing sprint planning</span></div>
+                </div>
+                <div class="mp-card mp-featured mp-stagger" data-delay="100">
+                  <div class="mp-card-header">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FF6B4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <span class="mp-card-title">Featured Project</span>
+                  </div>
+                  <div class="mp-project-name-lg">AGENCY</div>
+                  <div class="mp-progress-wrap">
+                    <div class="mp-progress-bar"><div class="mp-progress-fill" data-target="72"></div></div>
+                    <span class="mp-progress-label"><span class="mp-counter" data-target="72">0</span>%</span>
+                  </div>
+                  <div class="mp-project-stat"><span class="mp-counter" data-target="12">0</span> tasks active</div>
+                </div>
+              </div>
+              <div class="mp-projects-grid">
+                <div class="mp-proj-card mp-stagger" data-delay="200">
+                  <div class="mp-proj-accent" style="background:linear-gradient(135deg,#8B5CF6,#EC4899)"></div>
+                  <div class="mp-proj-name">Marketing Site</div>
+                  <div class="mp-proj-tasks"><span class="mp-counter" data-target="4">0</span> tasks</div>
+                </div>
+                <div class="mp-proj-card mp-stagger" data-delay="300">
+                  <div class="mp-proj-accent" style="background:linear-gradient(135deg,#3B82F6,#10B981)"></div>
+                  <div class="mp-proj-name">iOS App</div>
+                  <div class="mp-proj-tasks"><span class="mp-counter" data-target="12">0</span> tasks</div>
+                </div>
+                <div class="mp-proj-card mp-stagger" data-delay="400">
+                  <div class="mp-proj-accent" style="background:linear-gradient(135deg,#F97316,#EAB308)"></div>
+                  <div class="mp-proj-name">API v2</div>
+                  <div class="mp-proj-tasks"><span class="mp-counter" data-target="7">0</span> tasks</div>
+                </div>
+                <div class="mp-proj-card mp-stagger" data-delay="500">
+                  <div class="mp-proj-accent" style="background:linear-gradient(135deg,#FF6B4A,#EC4899)"></div>
+                  <div class="mp-proj-name">AGENCY</div>
+                  <div class="mp-proj-tasks"><span class="mp-counter" data-target="12">0</span> tasks</div>
+                </div>
+              </div>
+            </div>
+            <!-- B.2 Design panel — pixel-perfect AGENCY miniature -->
+            <div class="mockup-panel" data-panel="design">
+              <div class="mp-design-wrap">
+                <div class="mp-design-preview" id="mpDesignPreview">
+                  <div class="mp-design-canvas" style="height:100%;display:flex;flex-direction:column;background:#000;font-family:'Space Grotesk','Geist Sans',sans-serif;position:relative;overflow:hidden;">
+                    <!-- Nav bar -->
+                    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 20px;position:relative;z-index:2;">
+                      <span style="font-size:13px;font-weight:700;color:#fff;letter-spacing:3px;">AGENCY</span>
+                      <div style="display:flex;align-items:center;gap:5px;">
+                        <span style="font-family:'Geist Mono',monospace;font-size:7px;color:#fff;letter-spacing:2px;opacity:0.7;">MENU</span>
+                        <span style="font-size:11px;color:#fff;opacity:0.7;line-height:1;">=</span>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:6px;">
+                        <span style="font-family:'Geist Mono',monospace;font-size:6px;font-weight:700;color:#FF6B4A;letter-spacing:1.5px;border:1px solid #FF6B4A;padding:6px 10px;border-radius:20px;">LET'S WORK TOGETHER</span>
+                        <span style="width:22px;height:22px;background:#FF6B4A;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;color:#000;font-weight:300;line-height:1;">+</span>
+                      </div>
+                    </div>
+
+                    <!-- Hero split: text left, portrait right -->
+                    <div style="flex:1;display:flex;position:relative;overflow:hidden;">
+                      <!-- Left: Hero content -->
+                      <div style="flex:0 0 55%;padding:28px 20px 0;position:relative;z-index:2;">
+                        <h2 style="font-size:24px;font-weight:500;color:#fff;line-height:1.08;letter-spacing:-0.8px;margin:0 0 14px 0;">Your Frontend team.<br>One monthly fee.</h2>
+                        <p style="font-size:8px;font-weight:300;color:#aaa;line-height:1.7;margin:0 0 18px 0;max-width:200px;">AGENCY is a frontend development studio that works as your dedicated design team. One monthly fee, no contracts.</p>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                          <div style="display:flex;align-items:center;gap:5px;">
+                            <span style="font-family:'Geist Mono',monospace;font-size:6px;font-weight:700;color:#FF6B4A;letter-spacing:1.5px;border:1px solid #FF6B4A;padding:7px 12px;border-radius:20px;">SEE OUR PRICING</span>
+                            <span style="width:20px;height:20px;background:#FF6B4A;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#000;font-weight:300;line-height:1;">+</span>
+                          </div>
+                          <span style="font-size:8px;color:#fff;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;">View our work</span>
+                        </div>
+                      </div>
+
+                      <!-- Right: Dot-portrait with actual photo -->
+                      <div style="flex:0 0 45%;position:relative;overflow:hidden;">
+                        <!-- Real photo with dot-matrix mask + orange tint -->
+                        <div style="position:absolute;inset:0;
+                          background-image:url('https://images.unsplash.com/photo-1758783498203-9d6d6068a4fd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=540');
+                          background-size:cover;background-position:center 15%;
+                          filter:sepia(1) saturate(8) hue-rotate(-15deg) contrast(3) brightness(0.7);
+                          -webkit-mask-image:radial-gradient(circle 1.5px at center, black 0px, transparent 1.5px);-webkit-mask-size:4px 4px;-webkit-mask-repeat:repeat;
+                          animation:dotBreathe 4s ease-in-out infinite;"></div>
+                        <!-- Left fade to black -->
+                        <div style="position:absolute;top:0;left:0;width:40%;height:100%;background:linear-gradient(to right,#000 0%,#000 15%,transparent 100%);z-index:1;"></div>
+                        <!-- Bottom fade -->
+                        <div style="position:absolute;bottom:0;left:0;right:0;height:30%;background:linear-gradient(to top,#000,transparent);z-index:1;"></div>
+                        <!-- Glow grid (4x4) -->
+                        <div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);z-index:2;">
+                          <div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div>
+                          <div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div>
+                          <div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div>
+                          <div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Brand strip -->
+                    <div style="padding:8px 20px;border-top:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:16px;position:relative;z-index:2;flex-shrink:0;">
+                      <span style="font-family:'Geist Mono',monospace;font-size:5px;color:#666;letter-spacing:1.5px;max-width:70px;line-height:1.5;">BRANDS THAT CARE ABOUT CRAFT</span>
+                      <span style="font-size:8px;font-weight:700;color:#fff;letter-spacing:2px;opacity:0.7;">COCA-COLA</span>
+                      <span style="font-size:8px;font-weight:700;color:#fff;letter-spacing:3px;opacity:0.7;">BODYARMOR</span>
+                      <span style="font-family:'Geist Mono',monospace;font-size:6px;color:#666;letter-spacing:1.5px;">+ MANY MORE</span>
+                    </div>
+                  </div>
+                </div>
+                <!-- Chat input bar -->
+                <div class="mp-design-chat">
+                  <div class="mp-design-chat-input">
+                    <span class="mp-chat-cursor" id="mpDesignCursor">|</span>
+                    <span class="mp-chat-typed" id="mpDesignTyped"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- B.3 Agent panel -->
+            <div class="mockup-panel" data-panel="agent">
+              <div class="mp-agent-wrap">
+                <div class="mp-agent-messages" id="mpAgentMessages"></div>
+                <div class="mp-agent-input">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--text-dim)" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  <span class="mp-agent-input-text">Ask the agent anything...</span>
+                </div>
+              </div>
+            </div>
+            <!-- B.4 Workflows panel -->
+            <div class="mockup-panel" data-panel="workflows">
+              <div class="mp-wf-wrap">
+                <div class="mp-wf-node mp-wf-glow" data-wf-idx="0" style="--wf-color:#F97316">
+                  <div class="mp-wf-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+                  <span>Monthly Schedule</span>
+                  <span class="mp-wf-badge" style="background:rgba(249,115,22,0.15);color:#F97316">Trigger</span>
+                </div>
+                <div class="mp-wf-line"><div class="mp-wf-line-dash"></div></div>
+                <div class="mp-wf-node" data-wf-idx="1" style="--wf-color:#3B82F6">
+                  <div class="mp-wf-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+                  <span>Pull competitor Meta ads</span>
+                </div>
+                <div class="mp-wf-line"><div class="mp-wf-line-dash"></div></div>
+                <div class="mp-wf-node" data-wf-idx="2" style="--wf-color:#8B5CF6">
+                  <div class="mp-wf-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+                  <span>AI rewrite in AGENCY voice</span>
+                </div>
+                <div class="mp-wf-line"><div class="mp-wf-line-dash"></div></div>
+                <div class="mp-wf-node" data-wf-idx="3" style="--wf-color:#3B82F6">
+                  <div class="mp-wf-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></div>
+                  <span>Post to all Meta channels</span>
+                </div>
+                <div class="mp-wf-line"><div class="mp-wf-line-dash"></div></div>
+                <div class="mp-wf-node" data-wf-idx="4" style="--wf-color:#10B981">
+                  <div class="mp-wf-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></div>
+                  <span>Monitor &amp; scale budget</span>
+                  <span class="mp-wf-badge" style="background:rgba(16,185,129,0.15);color:#10B981">30 days</span>
+                </div>
+                <div class="mp-wf-line"><div class="mp-wf-line-dash"></div></div>
+                <div class="mp-wf-node" data-wf-idx="5" style="--wf-color:#14b8a6">
+                  <div class="mp-wf-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#14b8a6" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+                  <span>Daily Slack summary</span>
+                  <span class="mp-wf-badge" style="background:rgba(20,184,166,0.15);color:#14b8a6">#Marketing</span>
+                </div>
+              </div>
+            </div>
+            <!-- B.5 Creation Lab panel -->
+            <div class="mockup-panel" data-panel="creation">
+              <div class="mp-creation-wrap">
+                <div class="mp-cl-card mp-stagger" data-delay="0">
+                  <span class="mp-cl-badge" style="background:rgba(59,130,246,0.15);color:#3B82F6">BLOG</span>
+                  <span class="mp-cl-title">The Future of AI-Native Apps</span>
+                  <div class="mp-cl-bars"><div class="mp-cl-bar" style="width:100%"></div><div class="mp-cl-bar" style="width:75%"></div></div>
+                  <span class="mp-cl-status mp-cl-published">Published</span>
+                </div>
+                <div class="mp-cl-card mp-stagger" data-delay="80">
+                  <span class="mp-cl-badge" style="background:rgba(236,72,153,0.15);color:#EC4899">AD</span>
+                  <span class="mp-cl-title">Q1 Brand Campaign</span>
+                  <div class="mp-cl-bars"><div class="mp-cl-bar" style="width:90%"></div><div class="mp-cl-bar" style="width:60%"></div></div>
+                  <span class="mp-cl-status mp-cl-generating">Generating...</span>
+                </div>
+                <div class="mp-cl-card mp-stagger" data-delay="160">
+                  <span class="mp-cl-badge" style="background:rgba(236,72,153,0.15);color:#EC4899">AD</span>
+                  <span class="mp-cl-title">Retargeting Carousel</span>
+                  <div class="mp-cl-bars"><div class="mp-cl-bar" style="width:85%"></div><div class="mp-cl-bar" style="width:50%"></div></div>
+                  <span class="mp-cl-status mp-cl-published">Published</span>
+                </div>
+                <div class="mp-cl-card mp-stagger" data-delay="240">
+                  <span class="mp-cl-badge" style="background:rgba(249,115,22,0.15);color:#F97316">REPORT</span>
+                  <span class="mp-cl-title">Agency Competitor Analysis</span>
+                  <div class="mp-cl-bars"><div class="mp-cl-bar" style="width:95%"></div><div class="mp-cl-bar" style="width:70%"></div></div>
+                  <span class="mp-cl-status mp-cl-generating">Rendering...</span>
+                </div>
+                <div class="mp-cl-card mp-stagger" data-delay="320">
+                  <span class="mp-cl-badge" style="background:rgba(16,185,129,0.15);color:#10B981">PODCAST</span>
+                  <span class="mp-cl-title">Weekly AI Roundup #14</span>
+                  <div class="mp-cl-bars"><div class="mp-cl-bar" style="width:80%"></div><div class="mp-cl-bar" style="width:55%"></div></div>
+                  <span class="mp-cl-status mp-cl-published">Published</span>
+                </div>
+                <div class="mp-cl-card mp-stagger" data-delay="400">
+                  <span class="mp-cl-badge" style="background:rgba(139,92,246,0.15);color:#8B5CF6">VIDEO</span>
+                  <span class="mp-cl-title">Product Demo Reel</span>
+                  <div class="mp-cl-bars"><div class="mp-cl-bar" style="width:70%"></div><div class="mp-cl-bar" style="width:40%"></div></div>
+                  <span class="mp-cl-status mp-cl-rendering">Rendering...</span>
+                </div>
+                <div class="mp-cl-card mp-stagger" data-delay="480">
+                  <span class="mp-cl-badge" style="background:rgba(20,184,166,0.15);color:#14b8a6">SOCIAL</span>
+                  <span class="mp-cl-title">Social Media Pack — March</span>
+                  <div class="mp-cl-bars"><div class="mp-cl-bar" style="width:100%"></div><div class="mp-cl-bar" style="width:80%"></div></div>
+                  <span class="mp-cl-status mp-cl-queue">In queue</span>
+                </div>
+                <div class="mp-cl-card mp-stagger" data-delay="560">
+                  <span class="mp-cl-badge" style="background:rgba(59,130,246,0.15);color:#3B82F6">EMAIL</span>
+                  <span class="mp-cl-title">Onboarding Drip Sequence</span>
+                  <div class="mp-cl-bars"><div class="mp-cl-bar" style="width:88%"></div><div class="mp-cl-bar" style="width:65%"></div></div>
+                  <span class="mp-cl-status mp-cl-published">Published</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mockup-glow" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SOCIAL PROOF
+       ============================================================ -->
+  <section class="social-proof">
+    <div class="container">
+      <div class="social-proof-inner reveal">
+        <!-- 03: Updated subtitle + user-benefit metrics -->
+        <p class="social-proof-label"><em class="social-proof-serif">built for the most ambitious creators &amp; teams.</em></p>
+        <div class="social-proof-metrics">
+          <div class="metric">
+            <span class="metric-value">2,400+</span>
+            <span class="metric-label">Hours saved weekly</span>
+          </div>
+          <div class="metric-sep"></div>
+          <div class="metric">
+            <span class="metric-value">50+</span>
+            <span class="metric-label">Integrations</span>
+          </div>
+          <div class="metric-sep"></div>
+          <div class="metric">
+            <span class="metric-value">100+</span>
+            <span class="metric-label">One-click actions</span>
+          </div>
+          <div class="metric-sep"></div>
+          <div class="metric">
+            <span class="metric-value">10k+</span>
+            <span class="metric-label">Projects launched</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FEATURES
+       ============================================================ -->
+  <section class="features" id="features">
+    <div class="container">
+      <!-- 04: Capabilities heading with constrained width -->
+      <div class="section-header section-header-capabilities reveal">
+        <p class="section-eyebrow">Capabilities</p>
+        <h2 class="section-title">Everything you need.<br><span class="text-gradient">Nothing you don't.</span></h2>
+        <p class="section-desc">Five integrated tools that enhance your entire stack. Each one is powerful alone. Together, they're unstoppable.</p>
+      </div>
+
+      <!-- Feature 1: Cmd Design -->
+      <div class="feature-row feature-row-ascii reveal">
+        <div class="feature-text feature-text-ascii">
+          <div class="feature-tag">Cmd Design</div>
+          <h3 class="feature-title">Design anything<br>with a conversation.</h3>
+          <p class="feature-desc">Describe what you want. Watch it appear on your canvas. Powered by Claude Opus with 22+ MCP tools, Cmd Design turns natural language into pixel-perfect interfaces — complete with real CSS, animations, and exportable code.</p>
+          <!-- 05: Updated feature list -->
+          <ul class="feature-list">
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              AI-powered canvas with chat-to-design
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Export production-ready HTML/CSS
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Export production-ready WordPress Themes
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Export production-ready Framer Templates <span class="coming-soon-badge">coming soon</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Figma Import / Export <span class="coming-soon-badge">coming soon</span>
+            </li>
+          </ul>
+        </div>
+        <!-- ASCII dot-matrix portrait on right side -->
+        <div class="ascii-portrait-wrap ascii-portrait-right">
+          <div class="dot-portrait dot-portrait-logo" style="background-image: url('assets/logo.png'); background-position: center;"></div>
+          <div class="ascii-fade ascii-fade-left"></div>
+          <div class="ascii-fade ascii-fade-bottom"></div>
+          <div class="ascii-glow-grid">
+            <div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div>
+            <div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div>
+            <div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div>
+            <div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div>
+            <div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature 2: Cmd Agent -->
+      <div class="feature-row feature-row-reverse feature-row-ascii reveal">
+        <div class="feature-text feature-text-ascii">
+          <div class="feature-tag">Cmd Agent</div>
+          <h3 class="feature-title">Your AI team<br>that ships.</h3>
+          <p class="feature-desc">Assign tasks to autonomous agents that write code, run commands, create branches, and open pull requests. Multi-agent orchestration with human approval checkpoints keeps you in control while your team scales infinitely.</p>
+          <!-- 07: Updated feature list -->
+          <ul class="feature-list">
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Autonomous task execution with Claude Code and thousands of other models
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Multi-agent delegation and orchestration
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              GitHub integration — commits, PRs, deploys
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Per-project and organizational kanban boards
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Optional complete idea-to-launch and marketing automation
+            </li>
+          </ul>
+        </div>
+        <!-- ASCII dot-matrix ship on left side -->
+        <div class="ascii-portrait-wrap ascii-portrait-left">
+          <div class="dot-portrait dot-portrait-ship" style="background-image: url('assets/ship.jpg'); background-position: 65% center; filter: sepia(1) saturate(8) hue-rotate(-15deg) contrast(3) brightness(0.7);"></div>
+          <div class="ascii-fade ascii-fade-right"></div>
+          <div class="ascii-fade ascii-fade-bottom"></div>
+          <div class="ascii-glow-grid">
+            <div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div>
+            <div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div>
+            <div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div>
+            <div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div>
+            <div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature 3: Workflows -->
+      <div class="feature-row reveal">
+        <!-- 08: Wider text area -->
+        <div class="feature-text feature-text-wide">
+          <div class="feature-tag">Workflows</div>
+          <h3 class="feature-title">Automate<br>everything.</h3>
+          <p class="feature-desc">Chain together API calls, AI transforms, MCP tools, and conditional logic into powerful automated pipelines. Connect to Zapier, external services, and your own custom integrations with a visual builder.</p>
+          <ul class="feature-list feature-list-nowrap">
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Visual workflow builder with drag-and-drop
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              6 step types: fetch, HTTP, AI transform, MCP, delay, conditional
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Zapier MCP integration for 6,000+ apps
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Build workflows yourself or describe with natural language and have them built for you
+            </li>
+          </ul>
+        </div>
+        <div class="feature-visual">
+          <!-- 08: Workflow steps with cycling glow animation — 2x2 grid -->
+          <div class="feature-card feature-card-workflows">
+            <div class="fv-workflow fv-workflow-grid" id="workflowSteps">
+              <div class="fv-wf-node fv-wf-trigger" data-wf-color="rgba(249,115,22,0.2)">
+                <div class="fv-wf-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                </div>
+                <span>New PR opened</span>
+              </div>
+              <div class="fv-wf-node fv-wf-ai" data-wf-color="rgba(139,92,246,0.2)">
+                <div class="fv-wf-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/><path d="M12 2a10 10 0 0 1 10 10"/></svg>
+                </div>
+                <span>AI code review</span>
+              </div>
+              <div class="fv-wf-node fv-wf-condition" data-wf-color="rgba(59,130,246,0.2)">
+                <div class="fv-wf-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.2-2.8L3 3"/><path d="m21 3-8.8 7.9A4 4 0 0 0 11 13.7V22"/></svg>
+                </div>
+                <span>If tests pass</span>
+              </div>
+              <div class="fv-wf-node fv-wf-action" data-wf-color="rgba(16,185,129,0.2)">
+                <div class="fv-wf-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <span>Auto-merge</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 08: Integration marquee with real SVG logos -->
+      <div class="integration-marquee reveal">
+        <div class="marquee-track">
+          <div class="marquee-content">
+            <span class="marquee-logo-img"><img src="assets/logos/github.svg" alt="GitHub" width="100" height="28"></span>
+            <span class="marquee-logo-img"><img src="assets/logos/slack.svg" alt="Slack" width="100" height="28" style="width:72px !important; height: auto !important;"></span>
+
+            <span class="marquee-logo-img"><img src="assets/logos/discord.svg" alt="Discord" width="100" height="28"></span>
+            <span class="marquee-logo-img"><img src="assets/logos/stripe.svg" alt="Stripe" width="100" height="28"></span>
+            <span class="marquee-logo-img"><img src="assets/logos/google.svg" alt="Google" width="100" height="28"></span>
+            <span class="marquee-logo-img"><img src="assets/logos/openai.svg" alt="OpenAI" width="100" height="28"></span>
+            <span class="marquee-logo-img"><img src="assets/logos/anthropic.svg" alt="Anthropic" width="100" height="28"></span>
+          </div>
+          <div class="marquee-content" aria-hidden="true">
+            <span class="marquee-logo-img"><img src="assets/logos/github.svg" alt="GitHub" width="100" height="28"></span>
+            <span class="marquee-logo-img"><img src="assets/logos/slack.svg" alt="Slack" width="100" height="28" style="width:72px !important; height: auto !important;"></span>
+
+            <span class="marquee-logo-img"><img src="assets/logos/discord.svg" alt="Discord" width="100" height="28"></span>
+            <span class="marquee-logo-img"><img src="assets/logos/stripe.svg" alt="Stripe" width="100" height="28"></span>
+            <span class="marquee-logo-img"><img src="assets/logos/google.svg" alt="Google" width="100" height="28"></span>
+            <span class="marquee-logo-img"><img src="assets/logos/openai.svg" alt="OpenAI" width="100" height="28"></span>
+            <span class="marquee-logo-img"><img src="assets/logos/anthropic.svg" alt="Anthropic" width="100" height="28"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature 4: Creation Lab -->
+      <div class="feature-row feature-row-reverse reveal">
+        <div class="feature-text">
+          <div class="feature-tag">Creation Lab</div>
+          <h3 class="feature-title">Generate content<br>at scale.</h3>
+          <p class="feature-desc">Blog posts, ad copy, social media content, research reports, podcasts, and video — the Creation Lab generates high-quality content backed by AI and deep research. Background pipelines process everything asynchronously while you work.</p>
+          <!-- 09: Updated feature list -->
+          <ul class="feature-list">
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Multi-model content generation
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Background pipeline processing
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Deep research with PDF export
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Generate full podcasts with custom voices, multiple hosts, from 15 minutes to 1 hour
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Create video productions of various length and type
+            </li>
+          </ul>
+        </div>
+        <div class="feature-visual">
+          <!-- 09: Taller creation card with animated items -->
+          <div class="feature-card feature-card-creation">
+            <div class="fv-creation-grid" id="creationGrid">
+              <div class="fv-content-card fv-content-blog fv-creation-animate">
+                <div class="fv-content-type">Blog Post</div>
+                <div class="fv-content-title">The Future of AI-Native Apps</div>
+                <div class="fv-content-preview">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <div class="fv-content-status fv-status-done">Published</div>
+              </div>
+              <div class="fv-content-card fv-content-ad fv-creation-animate">
+                <div class="fv-content-type">Ad Copy</div>
+                <div class="fv-content-title">Q1 Campaign — Series A</div>
+                <div class="fv-content-preview">
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="fv-content-status fv-status-progress">Generating...</div>
+              </div>
+              <div class="fv-content-card fv-content-social fv-creation-animate">
+                <div class="fv-content-type">Research</div>
+                <div class="fv-content-title">Market Analysis 2026</div>
+                <div class="fv-content-preview">
+                  <span></span><span></span>
+                </div>
+                <div class="fv-content-status fv-status-queue">In queue</div>
+              </div>
+              <div class="fv-content-card fv-content-video fv-creation-animate">
+                <div class="fv-content-type">Video</div>
+                <div class="fv-content-title">Product Demo Reel</div>
+                <div class="fv-content-preview">
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="fv-content-status fv-status-progress">Rendering...</div>
+              </div>
+              <div class="fv-content-card fv-content-podcast fv-creation-animate">
+                <div class="fv-content-type">Podcast</div>
+                <div class="fv-content-title">Weekly AI Roundup</div>
+                <div class="fv-content-preview">
+                  <span></span><span></span>
+                </div>
+                <div class="fv-content-status fv-status-done">Published</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature 5: Collaboration -->
+      <div class="feature-row feature-row-ascii reveal">
+        <div class="feature-text feature-text-ascii">
+          <div class="feature-tag">Real-Time Collaboration</div>
+          <h3 class="feature-title">Build together.<br>Ship faster.</h3>
+          <p class="feature-desc">See your teammates' cursors, selections, and presence in real time. CRDT-powered document sync means everyone is always working on the latest version — even offline. Version history, comments, and review workflows keep everyone aligned.</p>
+          <!-- 10: Updated feature list -->
+          <ul class="feature-list">
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Live cursors, presence, and selections
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Conflict-free offline sync
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Version history, comments, and review flows
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              End-to-end encryption and enterprise-grade security
+            </li>
+          </ul>
+          <div class="fv-collab-presence">
+            <div class="fv-avatar" style="background: linear-gradient(135deg, #8B5CF6, #EC4899)">S</div>
+            <div class="fv-avatar" style="background: linear-gradient(135deg, #10B981, #3B82F6)">M</div>
+            <div class="fv-avatar" style="background: linear-gradient(135deg, #F97316, #EAB308)">A</div>
+            <span class="fv-presence-label">3 collaborators</span>
+          </div>
+        </div>
+        <!-- ASCII dot-matrix collab on right side -->
+        <div class="ascii-portrait-wrap ascii-portrait-collab">
+          <div class="dot-portrait" style="background-image: url('assets/collab.jpg'); background-position: center; filter: sepia(1) saturate(6) hue-rotate(200deg) contrast(2) brightness(0.75);"></div>
+          <div class="ascii-fade ascii-fade-left"></div>
+          <div class="ascii-fade ascii-fade-bottom"></div>
+          <!-- Floating cursor name tags -->
+          <div class="fv-cursor fv-cursor-1" style="z-index: 5;">
+            <svg width="16" height="20" viewBox="0 0 16 20" fill="none">
+              <path d="M1 1L6 18L8.5 10.5L15 8.5L1 1Z" fill="#8B5CF6" stroke="#fff" stroke-width="1"/>
+            </svg>
+            <span class="fv-cursor-name" style="background:#8B5CF6">Sarah</span>
+          </div>
+          <div class="fv-cursor fv-cursor-2" style="z-index: 5;">
+            <svg width="16" height="20" viewBox="0 0 16 20" fill="none">
+              <path d="M1 1L6 18L8.5 10.5L15 8.5L1 1Z" fill="#10B981" stroke="#fff" stroke-width="1"/>
+            </svg>
+            <span class="fv-cursor-name" style="background:#10B981">Marcus</span>
+          </div>
+          <div class="ascii-glow-grid">
+            <div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div>
+            <div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div>
+            <div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div>
+            <div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div>
+            <div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div><div class="glow-zone"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       HOW IT WORKS
+       ============================================================ -->
+  <section class="how-it-works" id="how-it-works">
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-eyebrow">Getting started</p>
+        <h2 class="section-title">Three steps to<br><span class="text-gradient">liftoff.</span></h2>
+      </div>
+      <!-- 11: Auto-hover cascade on step cards -->
+      <div class="steps-grid" id="stepsGrid">
+        <div class="step-card reveal" data-step="0">
+          <div class="step-number">01</div>
+          <div class="step-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+          <h3 class="step-title">Install</h3>
+          <p class="step-desc">Download CmdCenter for Mac — a truly native app, no Electron, no browser tabs. Blazing fast, private, and offline-first. Web-based version and mobile apps coming soon, included with your subscription.</p>
+        </div>
+        <div class="step-card reveal reveal-delay-1" data-step="1">
+          <div class="step-number">02</div>
+          <div class="step-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          </div>
+          <h3 class="step-title">Connect</h3>
+          <p class="step-desc">Link your AI models, GitHub repos, and services. Import Notion content, connect social media accounts per project for scheduled post management. Bring your own API keys or use our hosted models. Obsidian import support coming soon.</p>
+        </div>
+        <div class="step-card reveal reveal-delay-2" data-step="2">
+          <div class="step-number">03</div>
+          <div class="step-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+          </div>
+          <h3 class="step-title">Launch</h3>
+          <p class="step-desc">Plan your product, research the competition, write content, and automate your marketing — all from one place. Whether you code every line or vibe-code with AI agents, CmdCenter gets you from idea to launch faster.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       COMPARISON CHART
+       ============================================================ -->
+  <section class="compare" id="compare">
+    <div class="container">
+      <div class="section-header section-header-compare reveal">
+        <p class="section-eyebrow">Compare</p>
+        <h2 class="section-title">Replace your entire stack.<br><span class="text-gradient">Save thousands.</span></h2>
+        <p class="section-desc">CmdCenter combines the capabilities of 5+ tools into one native Mac app. Stop paying for fragmented solutions.</p>
+      </div>
+
+      <!-- Desktop table -->
+      <div class="compare-table-wrap reveal">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th class="compare-th">Capability</th>
+              <th class="compare-th">You're probably using</th>
+              <th class="compare-th">Monthly cost</th>
+              <th class="compare-th compare-th-cmd">CmdCenter</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="compare-td compare-td-cap">AI Design Tool</td>
+              <td class="compare-td compare-td-tool">Figma + AI plugins</td>
+              <td class="compare-td compare-td-cost">$75/mo</td>
+              <td class="compare-td compare-td-cmd"><span class="compare-check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span> Included</td>
+            </tr>
+            <tr>
+              <td class="compare-td compare-td-cap">AI Code Editor</td>
+              <td class="compare-td compare-td-tool">Cursor</td>
+              <td class="compare-td compare-td-cost">$40/mo</td>
+              <td class="compare-td compare-td-cmd"><span class="compare-check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span> Included</td>
+            </tr>
+            <tr>
+              <td class="compare-td compare-td-cap">Project Management</td>
+              <td class="compare-td compare-td-tool">Notion</td>
+              <td class="compare-td compare-td-cost">$15/mo</td>
+              <td class="compare-td compare-td-cmd"><span class="compare-check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span> Included</td>
+            </tr>
+            <tr>
+              <td class="compare-td compare-td-cap">Content Creation</td>
+              <td class="compare-td compare-td-tool">ChatGPT + Canva</td>
+              <td class="compare-td compare-td-cost">$30/mo</td>
+              <td class="compare-td compare-td-cmd"><span class="compare-check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span> Included</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="compare-total-row">
+              <td class="compare-td compare-td-total-label" colspan="2">Your current stack</td>
+              <td class="compare-td compare-td-total-cost">$160/mo</td>
+              <td class="compare-td compare-td-total-cmd"><span class="compare-total-price compare-price-sheen">$49/mo</span></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- Mobile cards (hidden on desktop) -->
+      <div class="compare-cards reveal">
+        <div class="compare-card">
+          <div class="compare-card-cap">AI Design Tool</div>
+          <div class="compare-card-detail"><span class="compare-card-label">Currently:</span> Figma + AI plugins</div>
+          <div class="compare-card-detail"><span class="compare-card-label">Cost:</span> $75/mo</div>
+          <div class="compare-card-cmd"><span class="compare-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span> Included in CmdCenter</div>
+        </div>
+        <div class="compare-card">
+          <div class="compare-card-cap">AI Code Editor</div>
+          <div class="compare-card-detail"><span class="compare-card-label">Currently:</span> Cursor</div>
+          <div class="compare-card-detail"><span class="compare-card-label">Cost:</span> $40/mo</div>
+          <div class="compare-card-cmd"><span class="compare-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span> Included in CmdCenter</div>
+        </div>
+        <div class="compare-card">
+          <div class="compare-card-cap">Project Management</div>
+          <div class="compare-card-detail"><span class="compare-card-label">Currently:</span> Notion</div>
+          <div class="compare-card-detail"><span class="compare-card-label">Cost:</span> $15/mo</div>
+          <div class="compare-card-cmd"><span class="compare-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span> Included in CmdCenter</div>
+        </div>
+        <div class="compare-card">
+          <div class="compare-card-cap">Content Creation</div>
+          <div class="compare-card-detail"><span class="compare-card-label">Currently:</span> ChatGPT + Canva</div>
+          <div class="compare-card-detail"><span class="compare-card-label">Cost:</span> $30/mo</div>
+          <div class="compare-card-cmd"><span class="compare-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span> Included in CmdCenter</div>
+        </div>
+        <!-- Mobile total -->
+        <div class="compare-card compare-card-total">
+          <div class="compare-card-total-row">
+            <span class="compare-card-total-label">Your current stack</span>
+            <span class="compare-card-total-cost">$160/mo</span>
+          </div>
+          <div class="compare-card-total-row compare-card-total-row-cmd">
+            <span class="compare-card-total-label">CmdCenter Solo</span>
+            <span class="compare-total-price compare-price-sheen">$49/mo</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="compare-callout reveal">That's over <strong>$100/mo in savings</strong> &mdash; and everything works together natively.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PRICING
+       ============================================================ -->
+  <section class="pricing" id="pricing">
+    <div class="container">
+      <!-- 12: Pricing subtitle with controlled line breaks on XL/L -->
+      <div class="section-header section-header-pricing reveal">
+        <p class="section-eyebrow">Pricing</p>
+        <h2 class="section-title">Simple pricing.<br><span class="text-gradient">Scale without limits.</span></h2>
+        <p class="section-desc section-desc-pricing">Every plan includes the full CmdCenter app. Upgrade when you need cloud sync, team features, or enterprise security.</p>
+      </div>
+      <!-- 13: Equal-height pricing cards with crossfade CTA buttons -->
+      <div class="pricing-grid">
+        <!-- Solo -->
+        <div class="pricing-card reveal">
+          <div class="pricing-card-inner">
+            <div class="pricing-tier-name">Solo</div>
+            <div class="pricing-price">
+              <span class="pricing-amount">$49</span>
+              <span class="pricing-period">/month</span>
+            </div>
+            <p class="pricing-desc">For serious builders who want all models and cloud sync.</p>
+            <ul class="pricing-features">
+              <li>Unlimited local projects</li>
+              <li>All AI models (Claude, GPT, Gemini)</li>
+              <li>Cloud sync via Convex</li>
+              <li>Unlimited workflows</li>
+              <li>Background pipeline</li>
+              <li>Priority support</li>
+            </ul>
+            <p style="font-size: 0.75rem; color: var(--text-tertiary); text-align: center; margin-bottom: 8px;">7-day free trial</p>
+            <a href="#download" class="pricing-cta pricing-cta-static">Start Free Trial*</a>
+          </div>
+        </div>
+        <!-- Agency -->
+        <div class="pricing-card pricing-card-featured reveal reveal-delay-1">
+          <div class="pricing-featured-badge">Most popular</div>
+          <div class="pricing-card-inner">
+            <div class="pricing-tier-name">Agency</div>
+            <div class="pricing-price">
+              <span class="pricing-amount">$299</span>
+              <span class="pricing-period">/month</span>
+            </div>
+            <p class="pricing-desc">Team collaboration, client workspaces, and white-label exports.</p>
+            <ul class="pricing-features">
+              <li>Everything in Solo</li>
+              <li>Up to 10 team members</li>
+              <li>Real-time collaboration</li>
+              <li>Client workspaces</li>
+              <li>White-label design exports</li>
+              <li>Stripe Connect payments</li>
+            </ul>
+            <a href="#download" class="pricing-cta pricing-cta-animated">Get Started</a>
+          </div>
+        </div>
+        <!-- Enterprise -->
+        <div class="pricing-card reveal reveal-delay-2">
+          <div class="pricing-card-inner">
+            <div class="pricing-tier-name">Enterprise</div>
+            <div class="pricing-price">
+              <span class="pricing-amount">$499</span>
+              <span class="pricing-period">/month</span>
+            </div>
+            <p class="pricing-desc">SSO, audit logs, and dedicated support for large organizations.</p>
+            <ul class="pricing-features">
+              <li>Everything in Agency</li>
+              <li>Unlimited team members</li>
+              <li>SSO / SAML authentication</li>
+              <li>Audit log & admin dashboard</li>
+              <li>REST API access</li>
+              <li>Dedicated support & onboarding</li>
+            </ul>
+            <a href="#download" class="pricing-cta pricing-cta-static">Get Started</a>
+          </div>
+        </div>
+      </div>
+      <p class="pricing-footnote" style="font-size: 0.8125rem; color: var(--text-tertiary); text-align: center; margin-top: var(--space-xl);">*7 Day Free Trial, No Credit Card Required. Your data remains local to your machine only.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FINAL CTA
+       ============================================================ -->
+  <section class="final-cta" id="download">
+    <div class="final-cta-gradient" aria-hidden="true">
+      <div class="mesh-orb mesh-orb-cta-1"><div class="orb-text-overlay"></div></div>
+      <div class="mesh-orb mesh-orb-cta-2"><div class="orb-text-overlay"></div></div>
+      <div class="mesh-orb mesh-orb-cta-3"><div class="orb-text-overlay"></div></div>
+      <div class="mesh-orb mesh-orb-cta-4"><div class="orb-text-overlay"></div></div>
+      <canvas class="ascii-rain-canvas" aria-hidden="true"></canvas>
+    </div>
+    <div class="hero-grain" aria-hidden="true" style="z-index: 1;"></div>
+    <!-- 14: ASCII art background canvas -->
+    <canvas class="ascii-art-canvas ascii-cta-bg" id="asciiCta" data-art="atmosphere"></canvas>
+    <div class="container">
+      <div class="final-cta-content reveal">
+        <h2 class="final-cta-title">Ready to build<br><span class="text-gradient">the future?</span></h2>
+        <p class="final-cta-desc">Join the builders, designers, and engineers who are shipping 10x faster with CmdCenter.</p>
+        <div class="final-cta-actions">
+          <a href="#" class="btn-primary btn-xl">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download for Mac
+          </a>
+        </div>
+        <div class="final-cta-form">
+          <p class="final-cta-form-label">Or get notified when we launch on other platforms:</p>
+          <form class="email-form" onsubmit="handleEmailSubmit(event)">
+            <input type="email" placeholder="you@company.com" class="email-input" required>
+            <button type="submit" class="email-submit">Notify me</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <img src="assets/logo.png" alt="" width="28" height="28">
+            <span>CmdCenter</span>
+          </div>
+          <p class="footer-tagline">The agentic platform for builders.</p>
+          <div class="footer-social">
+            <a href="https://twitter.com/cmdcenterapp" aria-label="Twitter" class="footer-social-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </a>
+            <a href="https://github.com/cmdcenterapp" aria-label="GitHub" class="footer-social-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+            </a>
+            <a href="https://discord.gg/cmdcenter" aria-label="Discord" class="footer-social-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-col-title">Product</h4>
+          <a href="#features" class="footer-link">Features</a>
+          <a href="#pricing" class="footer-link">Pricing</a>
+          <a href="#download" class="footer-link">Download</a>
+          <a href="#" class="footer-link">Changelog</a>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-col-title">Resources</h4>
+          <a href="#" class="footer-link">Documentation</a>
+          <a href="#" class="footer-link">API Reference</a>
+          <a href="#" class="footer-link">Community</a>
+          <a href="#" class="footer-link">Blog</a>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-col-title">Company</h4>
+          <a href="#" class="footer-link">About</a>
+          <a href="#" class="footer-link">Privacy</a>
+          <a href="#" class="footer-link">Terms</a>
+          <a href="mailto:hello@cmdcenterapp.com" class="footer-link">Contact</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 CmdCenter. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    /* Orb hover via proximity — CSS :hover is blocked by overlaying content */
+    (function() {
+      var orbs = document.querySelectorAll('.mesh-orb');
+      if (!orbs.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      function getOrbCenter(orb) {
+        var r = orb.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2, radius: Math.max(r.width, r.height) / 2 };
+      }
+
+      document.addEventListener('mousemove', function(e) {
+        orbs.forEach(function(orb) {
+          var overlay = orb.querySelector('.orb-text-overlay');
+          if (!overlay) return;
+          var c = getOrbCenter(orb);
+          var dx = e.clientX - c.x;
+          var dy = e.clientY - c.y;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < c.radius * 1.5) {
+            overlay.classList.add('orb-active');
+          } else {
+            overlay.classList.remove('orb-active');
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
